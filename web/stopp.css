@@ -1,0 +1,115 @@
+:root {
+  --grund: #0d0e12;
+  --text: #f5f5f7;
+  --leise: #8d919b;
+  --knopf: #1d1f26;
+  --knopfRand: #2c2f38;
+  --farbe: #f5a524;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--grund);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+/* Weiches Leuchten hinter dem Spruch, wechselt mit jedem Spruch die Farbe. */
+.schein {
+  position: fixed;
+  left: 50%;
+  top: 46%;
+  width: min(70vmin, 720px);
+  height: min(70vmin, 720px);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--farbe);
+  opacity: 0.2;
+  filter: blur(110px);
+  transition: background-color 1.6s ease;
+  pointer-events: none;
+}
+
+.oben {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 28px 16px 0;
+  color: var(--leise);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+.punkt {
+  width: 8px; height: 8px; flex: none;
+  border-radius: 50%;
+  background: var(--farbe);
+  transition: background-color 1.6s ease;
+}
+
+.mitte {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 24px;
+}
+
+.spruch {
+  max-width: 15em;
+  margin: 0;
+  text-align: center;
+  font-size: clamp(32px, 5.4vw, 80px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+.spruch.weg { opacity: 0; transform: translateY(10px); }
+
+.unten {
+  position: relative;
+  padding: 0 16px 32px;
+  text-align: center;
+}
+.knoepfe { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+.knoepfe button {
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.zweit { border: 1px solid var(--knopfRand); background: var(--knopf); color: var(--text); }
+.zweit:hover { border-color: var(--leise); }
+.haupt { border: none; background: var(--text); color: var(--grund); }
+.haupt:hover { opacity: 0.9; }
+
+.zaehler {
+  min-height: 20px;
+  margin: 18px 0 0;
+  color: var(--leise);
+  font-size: 14px;
+}
+
+@media (max-width: 520px) {
+  .oben { padding-top: 20px; }
+  .unten { padding-bottom: 24px; }
+  .knoepfe button { flex: 1; padding: 0 12px; }
+}

@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zeitwache</title>
+<link rel="icon" href="/symbol.png">
+<style>
+:root {
+  --grund: #f6f5f2;
+  --karte: #ffffff;
+  --text: #17181c;
+  --leise: #6b6f78;
+  --rand: #e6e3dc;
+  --akzent: #f5a524;
+  --akzentText: #1a1305;
+  --gefahr: #d9443a;
+  --hinweis: #fff4dc;
+  --hinweisRand: #f1d49a;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --grund: #121317;
+    --karte: #1c1e24;
+    --text: #f2f2f4;
+    --leise: #9a9ea8;
+    --rand: #2a2d35;
+    --gefahr: #ff6b5b;
+    --hinweis: #2a2213;
+    --hinweisRand: #5a4720;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  padding: 34px 20px 20px;
+  background: var(--grund);
+  color: var(--text);
+  font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Helvetica Neue", system-ui, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+}
+input { -webkit-user-select: text; user-select: text; }
+button { font: inherit; color: inherit; cursor: pointer; }
+
+.kopf { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.logo { width: 30px; height: 30px; }
+.kopf h1 { flex: 1; margin: 0; font-size: 20px; font-weight: 750; letter-spacing: -0.01em; }
+.info {
+  width: 28px; height: 28px;
+  border: 1.5px solid var(--rand);
+  border-radius: 50%;
+  background: none;
+  color: var(--leise);
+  font: italic 700 15px/1 Georgia, serif;
+}
+.info:hover { color: var(--text); border-color: var(--leise); }
+
+.infoBox, .erlaubnis {
+  border-radius: 12px;
+  padding: 4px 14px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+.infoBox { background: var(--karte); border: 1px solid var(--rand); color: var(--leise); }
+.infoBox p, .erlaubnis p { margin: 10px 0; }
+.erlaubnis { background: var(--hinweis); border: 1px solid var(--hinweisRand); padding-bottom: 12px; }
+.erlaubnis strong { display: block; margin-top: 10px; font-size: 14px; }
+.erlaubnis button {
+  border: none; border-radius: 8px;
+  padding: 8px 14px;
+  background: var(--akzent); color: var(--akzentText);
+  font-weight: 700;
+}
+
+.liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.karte {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 10px 10px 10px 12px;
+  background: var(--karte);
+  border: 1px solid var(--rand);
+  border-radius: 12px;
+}
+.buchstabe {
+  display: grid; place-items: center;
+  width: 32px; height: 32px; flex: none;
+  border-radius: 8px;
+  color: #fff;
+  font-weight: 750;
+  font-size: 15px;
+}
+.karteText { flex: 1; min-width: 0; }
+.titel { font-weight: 650; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.domains { color: var(--leise); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.weg {
+  width: 34px; height: 34px; flex: none;
+  border: none; border-radius: 8px;
+  background: none;
+  color: var(--leise);
+  font-size: 21px;
+  line-height: 1;
+}
+.weg:hover { background: var(--grund); color: var(--gefahr); }
+.frage { flex: 1; font-weight: 600; }
+.ja, .nein { border: none; border-radius: 8px; padding: 7px 13px; font-weight: 650; }
+.ja { background: var(--gefahr); color: #fff; }
+.nein { background: var(--grund); }
+
+.leer {
+  text-align: center;
+  color: var(--leise);
+  padding: 24px 12px 20px;
+  border: 1.5px dashed var(--rand);
+  border-radius: 12px;
+}
+.leer p { margin: 4px 0; }
+.leerTitel { color: var(--text); font-weight: 650; font-size: 15px; }
+
+.neuFeld {
+  margin-top: 12px;
+  background: var(--karte);
+  border: 1px solid var(--rand);
+  border-radius: 12px;
+  padding: 12px;
+}
+.eingabeZeile { display: flex; gap: 8px; }
+.eingabeZeile input {
+  flex: 1; min-width: 0;
+  height: 42px;
+  padding: 0 12px;
+  border: 1.5px solid var(--rand);
+  border-radius: 9px;
+  background: var(--grund);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  outline: none;
+}
+.eingabeZeile input:focus { border-color: var(--akzent); }
+.sperren {
+  height: 42px;
+  padding: 0 16px;
+  border: none; border-radius: 9px;
+  background: var(--akzent);
+  color: var(--akzentText);
+  font-weight: 700;
+}
+.meldung { margin: 8px 2px 0; color: var(--gefahr); font-size: 13px; }
+.schnell { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.schnell:empty { display: none; }
+.chip {
+  border: 1px solid var(--rand);
+  border-radius: 999px;
+  padding: 5px 11px;
+  background: var(--grund);
+  font-size: 13px;
+  font-weight: 550;
+}
+.chip:hover { border-color: var(--akzent); }
+
+.plus {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%;
+  height: 52px;
+  margin-top: 14px;
+  border: none;
+  border-radius: 12px;
+  background: var(--akzent);
+  color: var(--akzentText);
+  font-size: 16px;
+  font-weight: 750;
+}
+.plus span { font-size: 26px; font-weight: 500; line-height: 1; margin-top: -3px; }
+.plus:hover { filter: brightness(1.05); }
+.plus.offen { background: var(--karte); color: var(--text); border: 1px solid var(--rand); }
+
+.vorschau {
+  display: block;
+  width: max-content;
+  margin: 14px auto 0;
+  color: var(--leise);
+  font-size: 13px;
+  text-underline-offset: 3px;
+}
+.vorschau:hover { color: var(--text); }
+</style>
+</head>
+<body>
+  <header class="kopf">
+    <img src="/symbol.png" alt="" class="logo">
+    <h1>Zeitwache</h1>
+    <button id="infoKnopf" class="info" aria-label="So geht's" title="So geht's">i</button>
+  </header>
+
+  <div id="infoBox" class="infoBox" hidden>
+    <p>Tippe auf Plus und gib eine Seite ein, zum Beispiel youtube.com. Ab sofort siehst du dort einen Spruch statt der Seite.</p>
+    <p>Zeitwache wirkt in Safari, Chrome, Brave und Edge. Alle Unterseiten sind mit gesperrt, also auch m.youtube.com.</p>
+    <p>Du kannst dieses Fenster schließen. Zeitwache passt weiter auf und startet beim Einschalten des Mac von selbst. Die Sanduhr oben in der Menüleiste öffnet das Fenster wieder.</p>
+    <p>Alles bleibt auf deinem Mac. Nichts wird ins Internet geschickt.</p>
+  </div>
+
+  <div id="erlaubnis" class="erlaubnis" hidden>
+    <strong id="erlaubnisTitel"></strong>
+    <p>Ohne diese Erlaubnis kann Zeitwache dort nichts sperren. Tippe auf den Knopf und setze bei Zeitwache den Haken.</p>
+    <button id="erlaubnisKnopf">Erlaubnis geben</button>
+  </div>
+
+  <ul id="liste" class="liste"></ul>
+
+  <div id="leer" class="leer" hidden>
+    <p class="leerTitel">Noch keine Seite gesperrt.</p>
+    <p>Tippe unten auf Plus und füge die erste Seite hinzu.</p>
+  </div>
+
+  <form id="neuFeld" class="neuFeld" hidden>
+    <div class="eingabeZeile">
+      <input id="eingabe" type="text" placeholder="z. B. youtube.com" autocomplete="off" spellcheck="false">
+      <button type="submit" class="sperren">Sperren</button>
+    </div>
+    <p id="meldung" class="meldung" hidden></p>
+    <div id="schnell" class="schnell"></div>
+  </form>
+
+  <button id="plus" class="plus"><span>+</span> Seite sperren</button>
+
+  <a class="vorschau" href="/stopp?vorschau=1" target="_blank">Spruch ansehen</a>
+
+<script>
+const BELIEBT = [
+  { titel: 'YouTube', domains: ['youtube.com', 'youtu.be'] },
+  { titel: 'YouTube Shorts', domains: ['youtube.com/shorts'] },
+  { titel: 'Instagram', domains: ['instagram.com'] },
+  { titel: 'TikTok', domains: ['tiktok.com'] },
+  { titel: 'Facebook', domains: ['facebook.com', 'fb.com'] },
+  { titel: 'X', domains: ['x.com', 'twitter.com'] },
+  { titel: 'Netflix', domains: ['netflix.com'] },
+  { titel: 'Reddit', domains: ['reddit.com'] },
+  { titel: 'Twitch', domains: ['twitch.tv'] },
+  { titel: 'Snapchat', domains: ['snapchat.com'] },
+];
+const FARBEN = ['#e8590c', '#d6336c', '#7048e8', '#1c7ed6', '#0c8599', '#2f9e44', '#a0522d'];
+
+const $ = id => document.getElementById(id);
+let seiten = [];
+
+async function neuLaden() {
+  const r = await (await fetch('/api/seiten')).json();
+  seiten = r.seiten;
+  zeichnen();
+  erlaubnisZeigen(r.ohneErlaubnis);
+  if (!seiten.length && $('neuFeld').hidden) feldOeffnen();
+}
+
+async function speichern() {
+  zeichnen();
+  await fetch('/api/seiten', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-zeitwache': '1' },
+    body: JSON.stringify({ seiten }),
+  });
+}
+
+function erlaubnisZeigen(namen) {
+  $('erlaubnis').hidden = !namen.length;
+  $('erlaubnisTitel').textContent = 'Zeitwache darf ' + namen.join(' und ') + ' noch nicht steuern.';
+}
+
+// Aus "https://www.YouTube.com/watch?v=1" wird "youtube.com".
+function domainAus(text) {
+  let t = text.trim().toLowerCase();
+  if (!t) return null;
+  if (!/^[a-z][a-z0-9+.-]*:\/\//.test(t)) t = 'http://' + t;
+  let host;
+  try { host = new URL(t).hostname; } catch { return null; }
+  host = host.replace(/^www\./, '').replace(/\.$/, '');
+  if (host === 'localhost' || host === '127.0.0.1') return null;
+  return /^[a-z0-9-]+(\.[a-z0-9-]+)*$/.test(host) ? host : null;
+}
+
+// "youtube.com/shorts" gilt auch als gesperrt, wenn schon ganz youtube.com gesperrt ist.
+function istGesperrt(domain) {
+  return seiten.some(s => s.domains.includes(domain) || s.domains.includes(domain.split('/')[0]));
+}
+
+function hinzufuegen(eintrag) {
+  seiten.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...eintrag });
+  speichern();
+}
+
+function zeichnen() {
+  $('liste').replaceChildren(...seiten.map(karte));
+  $('leer').hidden = seiten.length > 0 || !$('neuFeld').hidden;
+  schnellZeichnen();
+}
+
+function karte(s) {
+  const li = document.createElement('li');
+  li.className = 'karte';
+
+  const buchstabe = document.createElement('div');
+  buchstabe.className = 'buchstabe';
+  buchstabe.textContent = s.titel[0].toUpperCase();
+  buchstabe.style.background = FARBEN[[...s.titel].reduce((n, z) => n + z.charCodeAt(0), 0) % FARBEN.length];
+
+  const text = document.createElement('div');
+  text.className = 'karteText';
+  const titel = document.createElement('div');
+  titel.className = 'titel';
+  titel.textContent = s.titel;
+  text.append(titel);
+  if (s.domains.length > 1 || s.domains[0] !== s.titel) {
+    const d = document.createElement('div');
+    d.className = 'domains';
+    d.textContent = s.domains.join(' · ');
+    text.append(d);
+  }
+
+  const weg = document.createElement('button');
+  weg.className = 'weg';
+  weg.textContent = '×';
+  weg.title = 'Freigeben';
+  weg.setAttribute('aria-label', s.titel + ' freigeben');
+  weg.addEventListener('click', () => nachfragen(li, s));
+
+  li.append(buchstabe, text, weg);
+  return li;
+}
+
+// Kleine Hürde vor dem Freigeben, damit es kein Reflex wird.
+function nachfragen(li, s) {
+  const frage = document.createElement('div');
+  frage.className = 'frage';
+  frage.textContent = s.titel + ' freigeben?';
+  const ja = document.createElement('button');
+  ja.className = 'ja';
+  ja.textContent = 'Ja';
+  ja.addEventListener('click', () => {
+    seiten = seiten.filter(x => x.id !== s.id);
+    speichern();
+  });
+  const nein = document.createElement('button');
+  nein.className = 'nein';
+  nein.textContent = 'Nein';
+  nein.addEventListener('click', zeichnen);
+  li.replaceChildren(frage, ja, nein);
+  nein.focus();
+}
+
+function schnellZeichnen() {
+  const frei = BELIEBT.filter(b => !b.domains.some(istGesperrt));
+  $('schnell').replaceChildren(...frei.map(b => {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'chip';
+    chip.textContent = '+ ' + b.titel;
+    chip.addEventListener('click', () => {
+      hinzufuegen({ titel: b.titel, domains: [...b.domains] });
+      meldung('');
+    });
+    return chip;
+  }));
+}
+
+function meldung(text) {
+  $('meldung').textContent = text;
+  $('meldung').hidden = !text;
+}
+
+function feldOeffnen() {
+  $('neuFeld').hidden = false;
+  $('leer').hidden = true;
+  $('plus').textContent = 'Fertig';
+  $('plus').classList.add('offen');
+  $('eingabe').focus();
+}
+
+function feldSchliessen() {
+  $('neuFeld').hidden = true;
+  $('eingabe').value = '';
+  meldung('');
+  $('plus').innerHTML = '<span>+</span> Seite sperren';
+  $('plus').classList.remove('offen');
+  zeichnen();
+}
+
+$('plus').addEventListener('click', () => {
+  if ($('neuFeld').hidden) feldOeffnen(); else feldSchliessen();
+});
+
+$('neuFeld').addEventListener('submit', e => {
+  e.preventDefault();
+  const roh = $('eingabe').value;
+  const domain = domainAus(roh);
+  // Bekannte Seiten gehen auch ohne Endung ("youtube") und bringen ihre Zweitadressen mit.
+  // Steht "shorts" drin, werden nur die YouTube Shorts gesperrt.
+  const bekannt = /shorts/i.test(roh) ? BELIEBT.find(b => b.titel === 'YouTube Shorts')
+    : domain && BELIEBT.find(b => b.domains.includes(domain) || b.titel.toLowerCase() === domain);
+  if (!domain && !bekannt) return meldung('Bitte eine Seite wie youtube.com eintippen.');
+  if (!bekannt && !domain.includes('.')) return meldung('Bitte mit Endung eintippen, zum Beispiel ' + domain + '.de oder ' + domain + '.com.');
+  if (bekannt ? bekannt.domains.every(istGesperrt) : istGesperrt(domain)) return meldung('Diese Seite ist schon gesperrt.');
+  hinzufuegen(bekannt ? { titel: bekannt.titel, domains: bekannt.domains.filter(d => !istGesperrt(d)) }
+                      : { titel: domain, domains: [domain] });
+  $('eingabe').value = '';
+  meldung('');
+  $('eingabe').focus();
+});
+
+$('eingabe').addEventListener('input', () => meldung(''));
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('neuFeld').hidden) { e.preventDefault(); feldSchliessen(); }
+});
+
+$('infoKnopf').addEventListener('click', () => { $('infoBox').hidden = !$('infoBox').hidden; });
+
+// Eigener Schlüssel, damit "Tab schließen" auch in der Vorschau den richtigen Tab findet.
+document.querySelector('.vorschau').addEventListener('click', e => {
+  e.currentTarget.href = '/stopp?vorschau=1&k=v' + Math.random().toString(36).slice(2, 8);
+});
+
+$('erlaubnisKnopf').addEventListener('click', () => {
+  fetch('/api/erlaubnis', { method: 'POST', headers: { 'x-zeitwache': '1' } });
+});
+
+// Den Erlaubnis-Hinweis aktuell halten, solange das Fenster offen ist.
+setInterval(async () => {
+  if (document.hidden) return;
+  try { erlaubnisZeigen((await (await fetch('/api/seiten')).json()).ohneErlaubnis); } catch {}
+}, 3000);
+
+neuLaden();
+</script>
+</body>
+</html>
